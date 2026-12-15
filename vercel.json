@@ -4,6 +4,13 @@
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/dist/front-royalgold/browser",
   "rewrites": [
-    { "source": "/((?!api/|productos/).*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://royalgold-backend.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api/|productos/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
