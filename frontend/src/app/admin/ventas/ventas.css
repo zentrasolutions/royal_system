@@ -1,0 +1,14 @@
+/* Al imprimir solo se ve el comprobante */
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .modal {
+    position: static;
+  }
+
+  .comprobante {
+    border: none;
+  }
+}

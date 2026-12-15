@@ -1,0 +1,137 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="mb-0">Pedidos a proveedor</h3>
+    <small class="text-muted">Compra de mercadería para reponer el stock</small>
+  </div>
+  <div class="d-flex gap-2">
+    <select class="form-select w-auto" [(ngModel)]="filtroEstado">
+      <option value="PENDIENTE">Pendientes</option>
+      <option value="RECIBIDO">Recibidos</option>
+      <option value="CANCELADO">Cancelados</option>
+      <option value="">Todos</option>
+    </select>
+    <button class="btn btn-dorado text-nowrap" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo pedido</button>
+  </div>
+</div>
+
+<div class="row g-3">
+  @for (pedido of pedidosFiltrados; track pedido.id) {
+    <div class="col-md-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <span class="fw-medium">Pedido N° {{ pedido.id }}</span>
+          <span class="badge"
+                [class.bg-warning]="pedido.estado === 'PENDIENTE'" [class.text-dark]="pedido.estado === 'PENDIENTE'"
+                [class.bg-success]="pedido.estado === 'RECIBIDO'"
+                [class.bg-secondary]="pedido.estado === 'CANCELADO'">{{ pedido.estado }}</span>
+        </div>
+        <div class="card-body">
+          <p class="mb-1"><i class="bi bi-building text-dorado"></i> {{ pedido.proveedor }}</p>
+          <p class="small text-muted"><i class="bi bi-clock"></i> {{ pedido.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+
+          <ul class="list-unstyled small border-top pt-2 mb-2">
+            @for (detalle of pedido.detalles; track detalle.productoId) {
+              <li class="d-flex justify-content-between">
+                <span>{{ detalle.cantidad }} x {{ detalle.producto }}</span>
+                <span>{{ detalle.subtotal | currency: 'PEN' : 'S/' }}</span>
+              </li>
+            }
+          </ul>
+          <p class="text-end fw-semibold mb-0">Total: {{ pedido.total | currency: 'PEN' : 'S/' }}</p>
+        </div>
+
+        @if (pedido.estado === 'PENDIENTE') {
+          <div class="card-footer bg-white d-flex gap-2">
+            <button class="btn btn-sm btn-dorado flex-fill" (click)="recibir(pedido)">
+              <i class="bi bi-box-arrow-in-down"></i> Marcar como recibido
+            </button>
+            <button class="btn btn-sm btn-light text-danger" (click)="cancelar(pedido)" title="Cancelar pedido">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  } @empty {
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+          <i class="bi bi-truck fs-1"></i>
+          <p class="mt-2 mb-0">No hay pedidos en esta lista.</p>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Modal: nuevo pedido -->
+@if (mostrarFormulario) {
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Nuevo pedido a proveedor</h5>
+          <button type="button" class="btn-close" (click)="mostrarFormulario = false"></button>
+        </div>
+
+        <div class="modal-body">
+          <label class="form-label small">Proveedor *</label>
+          <input type="text" class="form-control mb-3" maxlength="150" placeholder="Nombre del proveedor" [(ngModel)]="proveedor">
+
+          <label class="form-label small">Agregar productos</label>
+          <div class="d-flex gap-2 mb-1">
+            <div class="position-relative flex-grow-1">
+              <input type="text" class="form-control" placeholder="Buscar por nombre o código" [(ngModel)]="busqueda">
+              @if (productosEncontrados.length > 0) {
+                <ul class="list-group resultados shadow">
+                  @for (producto of productosEncontrados; track producto.id) {
+                    <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between"
+                            (click)="agregar(producto)">
+                      <span>{{ producto.codigo }} - {{ producto.nombre }} <small class="text-muted">(stock: {{ producto.stock }})</small></span>
+                      <span class="text-muted small">{{ producto.precioCompra | currency: 'PEN' : 'S/' }}</span>
+                    </button>
+                  }
+                </ul>
+              }
+            </div>
+            <button type="button" class="btn btn-outline-dorado text-nowrap" (click)="agregarStockBajo()" title="Agrega los productos con stock bajo">
+              <i class="bi bi-lightning"></i> Stock bajo
+            </button>
+          </div>
+
+          <table class="table align-middle mt-3">
+            <thead>
+              <tr><th>Producto</th><th class="text-end">P. compra</th><th class="text-center" style="width: 110px">Cantidad</th><th class="text-end">Subtotal</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (linea of lineas; track linea.producto.id) {
+                <tr>
+                  <td>{{ linea.producto.nombre }}<br><small class="text-muted">Stock actual: {{ linea.producto.stock }}</small></td>
+                  <td class="text-end">{{ linea.producto.precioCompra | currency: 'PEN' : 'S/' }}</td>
+                  <td><input type="number" class="form-control form-control-sm text-center" min="1" [(ngModel)]="linea.cantidad"></td>
+                  <td class="text-end">{{ linea.producto.precioCompra * linea.cantidad | currency: 'PEN' : 'S/' }}</td>
+                  <td><button class="btn btn-sm btn-light text-danger" (click)="quitar(linea)"><i class="bi bi-trash"></i></button></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-center text-muted py-3">Aún no agregas productos.</td></tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr><th colspan="3" class="text-end">Total estimado</th><th class="text-end">{{ totalPedido | currency: 'PEN' : 'S/' }}</th><th></th></tr>
+            </tfoot>
+          </table>
+
+          @if (mensajeError()) {
+            <div class="alert alert-danger small py-2 mb-0">{{ mensajeError() }}</div>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button>
+          <button type="button" class="btn btn-dorado" (click)="guardar()" [disabled]="guardando()">Registrar pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}

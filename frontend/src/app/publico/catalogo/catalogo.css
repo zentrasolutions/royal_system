@@ -1,0 +1,12 @@
+.encabezado {
+  background-color: var(--dorado-fondo);
+}
+
+.filtros {
+  position: sticky;
+  top: 90px;
+}
+
+.agotado .foto {
+  opacity: 0.5;
+}

@@ -1,0 +1,64 @@
+<h3 class="mb-4">Categorías</h3>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h6 class="mb-3">{{ categoria.id ? 'Editar categoría' : 'Nueva categoría' }}</h6>
+        <form #form="ngForm" (ngSubmit)="guardar(form)" novalidate>
+          <label class="form-label small">Nombre *</label>
+          <input type="text" name="nombre" class="form-control mb-3" maxlength="100" [(ngModel)]="categoria.nombre" required
+                 #nombre="ngModel" [class.is-invalid]="nombre.invalid && nombre.touched">
+
+          <label class="form-label small">Descripción</label>
+          <textarea name="descripcion" class="form-control mb-3" rows="3" maxlength="500" [(ngModel)]="categoria.descripcion"></textarea>
+
+          <div class="form-check mb-3">
+            <input type="checkbox" id="activa" name="activa" class="form-check-input" [(ngModel)]="categoria.activa">
+            <label for="activa" class="form-check-label small">Activa (se muestra en la tienda)</label>
+          </div>
+
+          @if (mensajeError()) {
+            <div class="alert alert-danger small py-2">{{ mensajeError() }}</div>
+          }
+
+          <button type="submit" class="btn btn-dorado me-2">Guardar</button>
+          @if (categoria.id) {
+            <button type="button" class="btn btn-light" (click)="cancelar(form)">Cancelar</button>
+          }
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th class="text-center">Acciones</th></tr>
+          </thead>
+          <tbody>
+            @for (item of categorias(); track item.id) {
+              <tr>
+                <td class="fw-medium">{{ item.nombre }}</td>
+                <td class="text-muted small">{{ item.descripcion }}</td>
+                <td>
+                  <span class="badge" [class.bg-success]="item.activa" [class.bg-secondary]="!item.activa">
+                    {{ item.activa ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+                <td class="text-center text-nowrap">
+                  <button class="btn btn-sm btn-light" (click)="editar(item)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-light text-danger" (click)="eliminar(item)"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center text-muted py-4">No hay categorías.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

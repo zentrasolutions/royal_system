@@ -1,0 +1,73 @@
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background-color: var(--oscuro);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.opcion:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.opcion.activo {
+  background-color: var(--dorado);
+  color: #fff;
+}
+
+.contenido {
+  background-color: #f6f5f2;
+  min-height: 100vh;
+  min-width: 0;
+}
+
+.barra-superior {
+  height: 64px;
+  background-color: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+/* En celular el menú se oculta y se abre con el botón */
+@media (max-width: 991px) {
+  .sidebar {
+    position: fixed;
+    left: -240px;
+    z-index: 1050;
+    transition: left 0.25s;
+  }
+
+  .sidebar.abierto {
+    left: 0;
+  }
+
+  .fondo-menu {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 1040;
+  }
+}

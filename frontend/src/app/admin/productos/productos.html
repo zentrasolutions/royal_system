@@ -1,0 +1,153 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h3 class="mb-0">Productos</h3>
+  <button class="btn btn-dorado" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo producto</button>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="row g-2 align-items-center mb-3">
+      <div class="col-md-8">
+        <input type="text" class="form-control" placeholder="Buscar por nombre o código" [(ngModel)]="busqueda">
+      </div>
+      <div class="col-md-4">
+        <div class="form-check">
+          <input type="checkbox" id="inactivos" class="form-check-input" [(ngModel)]="verInactivos">
+          <label for="inactivos" class="form-check-label small">Mostrar productos inactivos</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th class="text-end">P. compra</th>
+            <th class="text-end">P. venta</th>
+            <th class="text-center">Stock</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of productosFiltrados; track p.id) {
+            <tr [class.text-muted]="!p.activo">
+              <td>
+                {{ p.nombre }}
+                @if (!p.activo) { <span class="badge bg-secondary ms-1">Inactivo</span> }
+                <br><small class="text-muted">{{ p.codigo }}</small>
+              </td>
+              <td>{{ p.categoria }}</td>
+              <td class="text-end">{{ p.precioCompra | currency: 'PEN' : 'S/' }}</td>
+              <td class="text-end fw-medium">{{ p.precioVenta | currency: 'PEN' : 'S/' }}</td>
+              <td class="text-center">
+                <span class="badge" [class.bg-danger]="p.stock <= p.stockMinimo"
+                      [class.bg-success]="p.stock > p.stockMinimo">{{ p.stock }}</span>
+              </td>
+              <td class="text-center text-nowrap">
+                <button class="btn btn-sm btn-light" (click)="editar(p)" title="Editar"><i class="bi bi-pencil"></i></button>
+                @if (p.activo) {
+                  <button class="btn btn-sm btn-light text-danger" (click)="desactivar(p)" title="Desactivar"><i class="bi bi-slash-circle"></i></button>
+                } @else {
+                  <button class="btn btn-sm btn-light text-success" (click)="activar(p)" title="Activar"><i class="bi bi-check-circle"></i></button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center text-muted py-4">No hay productos registrados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal del formulario -->
+@if (mostrarFormulario) {
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form #form="ngForm" (ngSubmit)="guardar(form)" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title">{{ idEditando ? 'Editar producto' : 'Nuevo producto' }}</h5>
+            <button type="button" class="btn-close" (click)="mostrarFormulario = false"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label small">Código *</label>
+                <input type="text" name="codigo" class="form-control" maxlength="50" [(ngModel)]="producto.codigo" required>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label small">Nombre *</label>
+                <input type="text" name="nombre" class="form-control" maxlength="150" [(ngModel)]="producto.nombre" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Categoría *</label>
+                <select name="categoria" class="form-select" [(ngModel)]="producto.categoriaId">
+                  <option [ngValue]="0" disabled>Seleccione</option>
+                  @for (categoria of categorias(); track categoria.id) {
+                    <option [ngValue]="categoria.id">{{ categoria.nombre }}{{ categoria.activa ? '' : ' (inactiva)' }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Stock mínimo</label>
+                <input type="number" name="stockMinimo" class="form-control" min="0" [(ngModel)]="producto.stockMinimo">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Precio de compra (S/) *</label>
+                <input type="number" name="precioCompra" class="form-control" min="0" step="0.01"
+                       [(ngModel)]="producto.precioCompra" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Precio de venta (S/) *</label>
+                <input type="number" name="precioVenta" class="form-control" min="0" step="0.01"
+                       [(ngModel)]="producto.precioVenta" required>
+                <small [class.text-success]="ganancia >= 0" [class.text-danger]="ganancia < 0">
+                  Ganancia por unidad: {{ ganancia | currency: 'PEN' : 'S/' }}
+                </small>
+              </div>
+              <div class="col-12">
+                <label class="form-label small">Descripción</label>
+                <textarea name="descripcion" class="form-control" rows="2" maxlength="1000" [(ngModel)]="producto.descripcion"></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label small">Foto (ruta o enlace de la imagen)</label>
+                <input name="imagenUrl" class="form-control" maxlength="500" placeholder="/productos/mi-pulsera.jpg" [(ngModel)]="producto.imagenUrl">
+                <small class="text-muted">Sube la foto a la carpeta frontend/public/productos y escribe aquí /productos/nombre.jpg, o pega un enlace https.</small>
+              </div>
+              @if (idEditando) {
+                <div class="col-12">
+                  <div class="form-check">
+                    <input type="checkbox" id="activo" name="activo" class="form-check-input" [(ngModel)]="producto.activo">
+                    <label for="activo" class="form-check-label">Producto activo (se muestra en la tienda y en ventas)</label>
+                  </div>
+                </div>
+              } @else {
+                <div class="col-12">
+                  <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle text-dorado"></i>
+                    El producto se crea con stock 0. Para cargar unidades registra un pedido a proveedor y márcalo como recibido,
+                    o haz un ajuste en Inventario.
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (mensajeError()) {
+              <div class="alert alert-danger small py-2 mt-3 mb-0">{{ mensajeError() }}</div>
+            }
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button>
+            <button type="submit" class="btn btn-dorado" [disabled]="guardando()">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}

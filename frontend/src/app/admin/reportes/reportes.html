@@ -1,0 +1,164 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h3 class="mb-0">Reportes</h3>
+  <div class="d-flex gap-2 no-imprimir">
+    <button class="btn btn-outline-success" (click)="exportarExcel()"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+    <button class="btn btn-outline-danger" (click)="imprimir()"><i class="bi bi-file-earmark-pdf"></i> PDF / Imprimir</button>
+  </div>
+</div>
+
+<!-- Rango de fechas (aplica a ventas y más vendidos) -->
+<div class="card border-0 shadow-sm mb-3 no-imprimir">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-4">
+        <label class="form-label small">Desde</label>
+        <input type="date" class="form-control" [(ngModel)]="desde">
+      </div>
+      <div class="col-sm-4">
+        <label class="form-label small">Hasta</label>
+        <input type="date" class="form-control" [(ngModel)]="hasta">
+      </div>
+      <div class="col-sm-4">
+        <button class="btn btn-dorado w-100" (click)="consultar()"><i class="bi bi-search"></i> Consultar</button>
+      </div>
+    </div>
+    @if (mensajeError()) {
+      <div class="alert alert-danger small py-2 mt-3 mb-0">{{ mensajeError() }}</div>
+    }
+  </div>
+</div>
+
+<h6 class="solo-imprimir">Royal Gold · Reporte del {{ desde }} al {{ hasta }}</h6>
+
+<!-- Resumen -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="resumen p-3 rounded">
+      <small class="text-muted">Ventas realizadas</small>
+      <h4 class="mb-0">{{ reporte()?.cantidadVentas ?? 0 }}</h4>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="resumen p-3 rounded">
+      <small class="text-muted">Total vendido</small>
+      <h4 class="mb-0 text-dorado">{{ (reporte()?.totalVentas ?? 0) | currency: 'PEN' : 'S/' }}</h4>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="resumen p-3 rounded">
+      <small class="text-muted">Ticket promedio</small>
+      <h4 class="mb-0">{{ ticketPromedio | currency: 'PEN' : 'S/' }}</h4>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="resumen p-3 rounded">
+      <small class="text-muted">Productos con stock bajo</small>
+      <h4 class="mb-0 text-danger">{{ reporte()?.productosConStockBajo ?? 0 }}</h4>
+    </div>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-3 no-imprimir">
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="pestana === 'ventas'" (click)="pestana = 'ventas'">Ventas por día</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="pestana === 'vendidos'" (click)="pestana = 'vendidos'">Más vendidos</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="pestana === 'inventario'" (click)="pestana = 'inventario'">Inventario valorizado</button>
+  </li>
+</ul>
+
+<!-- Ventas por día -->
+@if (pestana === 'ventas') {
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr><th>Fecha</th><th class="text-center">Ventas</th><th class="w-50"></th><th class="text-end">Total</th></tr>
+        </thead>
+        <tbody>
+          @for (dia of reporte()?.ventasPorDia; track dia.fecha) {
+            <tr>
+              <!-- Se agrega la hora para que no se corra un día por la zona horaria -->
+              <td>{{ dia.fecha + 'T00:00:00' | date: 'EEE dd/MM/yyyy' }}</td>
+              <td class="text-center">{{ dia.cantidadVentas }}</td>
+              <td>
+                <div class="progress" style="height: 8px">
+                  <div class="progress-bar barra-dorada" [style.width.%]="dia.total / maximoDia * 100"></div>
+                </div>
+              </td>
+              <td class="text-end">{{ dia.total | currency: 'PEN' : 'S/' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="text-center text-muted py-4">No hay ventas en ese rango de fechas.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<!-- Más vendidos -->
+@if (pestana === 'vendidos') {
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      @for (producto of masVendidos; track producto.nombre; let i = $index) {
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span><strong>{{ i + 1 }}.</strong> {{ producto.nombre }}</span>
+            <span>{{ producto.cantidad }} und. · {{ producto.total | currency: 'PEN' : 'S/' }}</span>
+          </div>
+          <div class="progress" style="height: 10px">
+            <div class="progress-bar barra-dorada" [style.width.%]="producto.cantidad / maximoVendido * 100"></div>
+          </div>
+        </div>
+      } @empty {
+        <p class="text-center text-muted py-4 mb-0">No hay ventas en ese rango de fechas.</p>
+      }
+    </div>
+  </div>
+}
+
+<!-- Inventario valorizado -->
+@if (pestana === 'inventario') {
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3 mb-3">
+        <div class="col-4">
+          <small class="text-muted d-block">Unidades en stock</small>
+          <strong class="fs-5">{{ unidadesInventario | number }}</strong>
+        </div>
+        <div class="col-4">
+          <small class="text-muted d-block">Costo del inventario</small>
+          <strong class="fs-5">{{ costoInventario | currency: 'PEN' : 'S/' }}</strong>
+        </div>
+        <div class="col-4">
+          <small class="text-muted d-block">Valor de venta</small>
+          <strong class="fs-5 text-dorado">{{ valorVentaInventario | currency: 'PEN' : 'S/' }}</strong>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover">
+          <thead>
+            <tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-center">Stock</th><th class="text-end">Costo total</th><th class="text-end">Valor de venta</th></tr>
+          </thead>
+          <tbody>
+            @for (p of productos(); track p.id) {
+              <tr>
+                <td>{{ p.codigo }}</td>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.categoria }}</td>
+                <td class="text-center">{{ p.stock }}</td>
+                <td class="text-end">{{ p.precioCompra * p.stock | currency: 'PEN' : 'S/' }}</td>
+                <td class="text-end">{{ p.precioVenta * p.stock | currency: 'PEN' : 'S/' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

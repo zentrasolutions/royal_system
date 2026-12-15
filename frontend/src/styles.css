@@ -1,0 +1,111 @@
+/* Estilos generales de Royal Gold */
+
+:root {
+  --dorado: #b8913a;
+  --dorado-claro: #d9b96a;
+  --dorado-fondo: #f8f3e8;
+  --oscuro: #1c1a17;
+  --gris: #6c6760;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--oscuro);
+  background-color: #fdfcf9;
+}
+
+h1, h2, h3, .titulo {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+}
+
+/* Botones con el color de la marca */
+.btn-dorado {
+  background-color: var(--dorado);
+  border-color: var(--dorado);
+  color: #fff;
+}
+
+.btn-dorado:hover,
+.btn-dorado:focus {
+  background-color: #9c7a2e;
+  border-color: #9c7a2e;
+  color: #fff;
+}
+
+.btn-outline-dorado {
+  border-color: var(--dorado);
+  color: var(--dorado);
+}
+
+.btn-outline-dorado:hover {
+  background-color: var(--dorado);
+  color: #fff;
+}
+
+.text-dorado {
+  color: var(--dorado);
+}
+
+.bg-oscuro {
+  background-color: var(--oscuro);
+}
+
+/* Imagen por defecto cuando el producto no tiene foto */
+.sin-imagen {
+  background: linear-gradient(135deg, var(--dorado-fondo), #ece2cc);
+  color: var(--dorado);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tarjeta de producto en la tienda */
+.card-producto {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-producto:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.card-producto .foto {
+  height: 230px;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* Tablas del panel */
+.table thead th {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--gris);
+  text-transform: uppercase;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--dorado-claro);
+  box-shadow: 0 0 0 0.2rem rgba(184, 145, 58, 0.2);
+}
+
+/* Al imprimir un comprobante se oculta el menú del panel */
+@media print {
+  .sidebar,
+  .barra-superior {
+    display: none !important;
+  }
+}
+
+.nav-tabs .nav-link {
+  color: var(--gris);
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--oscuro);
+  font-weight: 500;
+}

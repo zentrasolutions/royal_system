@@ -1,0 +1,113 @@
+<h3 class="mb-1">Inventario</h3>
+<p class="text-muted small mb-4">
+  Las ventas y los pedidos recibidos actualizan el stock automáticamente. Aquí puedes hacer ajustes manuales
+  (piezas dañadas, conteo físico, devoluciones).
+</p>
+
+<div class="row g-3">
+  <!-- Ajuste manual -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h6 class="mb-3">Ajustar stock</h6>
+        <form #form="ngForm" (ngSubmit)="registrar(form)" novalidate>
+          <label class="form-label small">Producto *</label>
+          <select name="producto" class="form-select mb-1" [(ngModel)]="idProducto">
+            <option [ngValue]="0" disabled>Seleccione</option>
+            @for (producto of productos(); track producto.id) {
+              <option [ngValue]="producto.id">{{ producto.codigo }} - {{ producto.nombre }}</option>
+            }
+          </select>
+          @if (productoSeleccionado) {
+            <small class="text-muted d-block mb-3">Stock actual: <strong>{{ productoSeleccionado.stock }}</strong></small>
+          } @else {
+            <div class="mb-3"></div>
+          }
+
+          <label class="form-label small">Tipo de ajuste *</label>
+          <div class="btn-group w-100 mb-3">
+            <input type="radio" class="btn-check" name="tipo" id="aumentar" value="AUMENTAR" [(ngModel)]="tipoAjuste">
+            <label class="btn btn-outline-success" for="aumentar"><i class="bi bi-plus-circle"></i> Aumentar</label>
+            <input type="radio" class="btn-check" name="tipo" id="disminuir" value="DISMINUIR" [(ngModel)]="tipoAjuste">
+            <label class="btn btn-outline-danger" for="disminuir"><i class="bi bi-dash-circle"></i> Disminuir</label>
+          </div>
+
+          <label class="form-label small">Cantidad *</label>
+          <input type="number" name="cantidad" class="form-control mb-1" min="1" [(ngModel)]="cantidad" required>
+          @if (productoSeleccionado) {
+            <small class="d-block mb-3" [class.text-danger]="stockResultante < 0" [class.text-muted]="stockResultante >= 0">
+              Stock después del ajuste: <strong>{{ stockResultante }}</strong>
+            </small>
+          } @else {
+            <div class="mb-3"></div>
+          }
+
+          <label class="form-label small">Motivo *</label>
+          <input type="text" name="motivo" class="form-control mb-3" maxlength="300" required
+                 placeholder="Ej: Pieza dañada, conteo físico" [(ngModel)]="motivo">
+
+          @if (mensaje()) {
+            <div class="alert alert-success small py-2">{{ mensaje() }}</div>
+          }
+          @if (mensajeError()) {
+            <div class="alert alert-danger small py-2">{{ mensajeError() }}</div>
+          }
+
+          <button type="submit" class="btn btn-dorado w-100">Registrar ajuste</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">Historial de movimientos</h6>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" placeholder="Buscar producto" [(ngModel)]="filtroProducto">
+            <select class="form-select form-select-sm w-auto" [(ngModel)]="filtroTipo">
+              <option value="">Todos</option>
+              <option value="ENTRADA">Entradas</option>
+              <option value="SALIDA">Salidas</option>
+              <option value="AJUSTE">Ajustes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle">
+            <thead>
+              <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="text-center">Cantidad</th><th>Motivo</th><th>Usuario</th></tr>
+            </thead>
+            <tbody>
+              @for (item of movimientosFiltrados; track item.id) {
+                <tr>
+                  <td class="small text-nowrap">{{ item.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ item.producto }}</td>
+                  <td>
+                    <span class="badge" [class.bg-success]="item.tipo === 'ENTRADA'" [class.bg-danger]="item.tipo === 'SALIDA'"
+                          [class.bg-primary]="item.tipo === 'AJUSTE'">{{ item.tipo }}</span>
+                  </td>
+                  <td class="text-center">
+                    <!-- En los ajustes la cantidad ya viene con signo -->
+                    @if (item.tipo === 'AJUSTE') {
+                      {{ item.cantidad > 0 ? '+' : '' }}{{ item.cantidad }}
+                    } @else {
+                      {{ item.tipo === 'ENTRADA' ? '+' : '-' }}{{ item.cantidad }}
+                    }
+                  </td>
+                  <td class="small text-muted">{{ item.motivo }}</td>
+                  <td class="small">{{ item.usuario }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="text-center text-muted py-4">No hay movimientos registrados.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<div class="d-flex">
+  <!-- Menú lateral -->
+  <aside class="sidebar" [class.abierto]="menuAbierto">
+    <div class="logo px-4 py-4">
+      Royal Gold
+    </div>
+
+    <nav class="px-2">
+      @for (opcion of opcionesVisibles; track opcion.ruta) {
+        <a [routerLink]="opcion.ruta" routerLinkActive="activo" class="opcion" (click)="menuAbierto = false">
+          <i class="bi {{ opcion.icono }}"></i> {{ opcion.texto }}
+        </a>
+      }
+    </nav>
+
+    <div class="mt-auto px-2 pb-3">
+      <a routerLink="/" target="_blank" class="opcion"><i class="bi bi-shop"></i> Ver tienda</a>
+    </div>
+  </aside>
+
+  @if (menuAbierto) {
+    <div class="fondo-menu d-lg-none" (click)="menuAbierto = false"></div>
+  }
+
+  <!-- Contenido -->
+  <div class="contenido flex-grow-1">
+    <header class="barra-superior d-flex align-items-center justify-content-between px-3 px-md-4">
+      <button class="btn btn-light d-lg-none" (click)="menuAbierto = true">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+
+      <div class="ms-auto dropdown">
+        <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle fs-5 text-dorado"></i>
+          <span class="d-none d-sm-inline">{{ authService.getNombre() }}</span>
+          <span class="badge bg-light text-secondary border">{{ authService.getRol() }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <button class="dropdown-item text-danger" (click)="cerrarSesion()">
+              <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+            </button>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="p-3 p-md-4">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<!-- Banner principal -->
+<section class="banner text-white">
+  <div class="container py-5">
+    <div class="row align-items-center py-lg-5">
+      <div class="col-lg-7">
+        <p class="text-dorado text-uppercase small mb-2 letra-espaciada">Nueva colección</p>
+        <h1 class="display-3 mb-3">Joyas que cuentan tu historia</h1>
+        <p class="lead text-white-50 mb-4">
+          Pulseras en oro y plata para todos los días y para regalar. Elige tu pieza y consúltanos por WhatsApp
+        </p>
+        <a routerLink="/catalogo" class="btn btn-dorado btn-lg px-4 me-2">Ver catálogo</a>
+        <a href="#novedades" class="btn btn-outline-light btn-lg px-4">Novedades</a>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <img src="/img-banner.jpeg" alt="Banner principal" class="img-fluid img-banner">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Beneficios -->
+<section class="bg-white border-bottom">
+  <div class="container py-4">
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3">
+        <i class="bi bi-patch-check fs-3 text-dorado"></i>
+        <p class="small mb-0 mt-1">Garantía de autenticidad</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-truck fs-3 text-dorado"></i>
+        <p class="small mb-0 mt-1">Delivery en Trujillo</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-credit-card fs-3 text-dorado"></i>
+        <p class="small mb-0 mt-1">Yape, Plin y tarjetas</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-gift fs-3 text-dorado"></i>
+        <p class="small mb-0 mt-1">Empaque de regalo</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categorías -->
+@if (categorias().length > 0) {
+  <section class="container py-5">
+    <h2 class="text-center mb-4">Compra por categoría</h2>
+    <div class="row g-3 justify-content-center">
+      @for (categoria of categorias(); track categoria.id) {
+        <div class="col-6 col-md-4 col-lg-2">
+          <a routerLink="/catalogo" [queryParams]="{ categoria: categoria.id }" class="card-categoria">
+            <i class="bi {{ iconoCategoria(categoria.nombre) }}"></i>
+            <span>{{ categoria.nombre }}</span>
+          </a>
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<!-- Novedades -->
+<section id="novedades" class="container py-4">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <h2 class="mb-0">Novedades</h2>
+    <a routerLink="/catalogo" class="text-dorado text-decoration-none">Ver todo <i class="bi bi-arrow-right"></i></a>
+  </div>
+
+  @if (cargando()) {
+    <div class="text-center py-5"><div class="spinner-border text-warning"></div></div>
+  } @else if (novedades().length === 0) {
+    <p class="text-center text-muted py-5">Pronto tendremos productos disponibles.</p>
+  } @else {
+    <div class="row g-4">
+      @for (producto of novedades(); track producto.id) {
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card card-producto h-100 shadow-sm">
+            @if (producto.imagenUrl) {
+                <img class="foto" [src]="producto.imagenUrl" [alt]="producto.nombre" loading="lazy">
+              } @else {
+                <div class="foto sin-imagen"><i class="bi {{ iconoCategoria(producto.categoria) }} display-5"></i></div>
+              }
+            <div class="card-body d-flex flex-column">
+              <small class="text-muted">{{ producto.categoria }}</small>
+              <h6 class="mt-1">{{ producto.nombre }}</h6>
+              <p class="fw-semibold text-dorado mb-3">{{ producto.precioVenta | currency: 'PEN' : 'S/' }}</p>
+              <a [routerLink]="['/producto', producto.id]" class="btn btn-outline-dorado btn-sm mt-auto">Ver detalle</a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,83 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h3 class="mb-0">Clientes</h3>
+  <button class="btn btn-dorado" (click)="nuevo()"><i class="bi bi-plus-lg"></i> Nuevo cliente</button>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <input type="text" class="form-control mb-3" placeholder="Buscar por nombre o teléfono" [(ngModel)]="busqueda">
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>Cliente</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th class="text-center">Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (item of clientesFiltrados; track item.id) {
+            <tr>
+              <td class="fw-medium">{{ item.nombre }} {{ item.apellido }}</td>
+              <td>{{ item.telefono }}</td>
+              <td>{{ item.correo }}</td>
+              <td class="small text-muted">{{ item.direccion }}</td>
+              <td class="text-center text-nowrap">
+                <button class="btn btn-sm btn-light" (click)="editar(item)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-sm btn-light text-danger" (click)="eliminar(item)"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center text-muted py-4">No hay clientes registrados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (mostrarFormulario) {
+  <div class="modal d-block" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form #form="ngForm" (ngSubmit)="guardar(form)" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title">{{ cliente.id ? 'Editar cliente' : 'Nuevo cliente' }}</h5>
+            <button type="button" class="btn-close" (click)="mostrarFormulario = false"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small">Nombre *</label>
+                <input type="text" name="nombre" class="form-control" maxlength="100" [(ngModel)]="cliente.nombre" required
+                       #nombre="ngModel" [class.is-invalid]="nombre.invalid && nombre.touched">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Apellido</label>
+                <input type="text" name="apellido" class="form-control" maxlength="100" [(ngModel)]="cliente.apellido">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Teléfono</label>
+                <input type="text" name="telefono" class="form-control" maxlength="30" [(ngModel)]="cliente.telefono">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small">Correo</label>
+                <input type="email" name="correo" class="form-control" maxlength="150" [(ngModel)]="cliente.correo" email
+                       #correo="ngModel" [class.is-invalid]="correo.invalid && correo.touched">
+              </div>
+              <div class="col-12">
+                <label class="form-label small">Dirección</label>
+                <input type="text" name="direccion" class="form-control" maxlength="300" [(ngModel)]="cliente.direccion">
+              </div>
+            </div>
+            @if (mensajeError()) {
+              <div class="alert alert-danger small py-2 mt-3 mb-0">{{ mensajeError() }}</div>
+            }
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" (click)="mostrarFormulario = false">Cancelar</button>
+            <button type="submit" class="btn btn-dorado">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}

@@ -1,0 +1,49 @@
+<div class="fondo-login d-flex align-items-center justify-content-center p-3">
+  <div class="card border-0 shadow caja-login p-4 p-md-5">
+    <div class="text-center mb-4">
+      <h2 class="mb-0">Royal Gold</h2>
+      <small class="text-muted">Panel administrativo</small>
+    </div>
+
+    <form #form="ngForm" (ngSubmit)="ingresar(form)" novalidate>
+      <div class="mb-3">
+        <label class="form-label small">Correo electrónico</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" name="correo" class="form-control" placeholder="usuario@royalgold.com"
+                 [(ngModel)]="correo" required email #correoInput="ngModel"
+                 [class.is-invalid]="correoInput.invalid && correoInput.touched">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small">Contraseña</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input [type]="verContrasena ? 'text' : 'password'" name="contrasena" class="form-control"
+                 [(ngModel)]="contrasena" required #contrasenaInput="ngModel"
+                 [class.is-invalid]="contrasenaInput.invalid && contrasenaInput.touched">
+          <button type="button" class="btn btn-outline-secondary" (click)="verContrasena = !verContrasena">
+            <i class="bi" [class.bi-eye]="!verContrasena" [class.bi-eye-slash]="verContrasena"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (mensajeError()) {
+        <div class="alert alert-danger small py-2">{{ mensajeError() }}</div>
+      }
+
+      <button type="submit" class="btn btn-dorado w-100" [disabled]="cargando()">
+        @if (cargando()) {
+          <span class="spinner-border spinner-border-sm"></span> Ingresando...
+        } @else {
+          Iniciar sesión
+        }
+      </button>
+    </form>
+
+    <a routerLink="/" class="d-block text-center small text-muted mt-4 text-decoration-none">
+      <i class="bi bi-arrow-left"></i> Volver a la tienda
+    </a>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+.resumen {
+  background-color: var(--dorado-fondo);
+}
+
+.barra-dorada {
+  background-color: var(--dorado);
+}
+
+.solo-imprimir {
+  display: none;
+}
+
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .solo-imprimir {
+    display: block;
+  }
+}

@@ -1,0 +1,13 @@
+.foto-grande {
+  width: 100%;
+  height: 420px;
+}
+
+.icono-grande {
+  font-size: 8rem;
+}
+
+.caja-info {
+  background-color: var(--dorado-fondo);
+  border-radius: 12px;
+}

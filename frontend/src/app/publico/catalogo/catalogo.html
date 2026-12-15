@@ -1,0 +1,84 @@
+<section class="encabezado py-4 mb-4">
+  <div class="container">
+    <h1 class="mb-0">Catálogo</h1>
+    <p class="text-muted mb-0">Encuentra la joya ideal para ti o para regalar</p>
+  </div>
+</section>
+
+<div class="container">
+  <div class="row g-4">
+    <!-- Filtros -->
+    <aside class="col-lg-3">
+      <div class="card border-0 shadow-sm p-3 filtros">
+        <h6 class="mb-3"><i class="bi bi-funnel"></i> Filtrar productos</h6>
+
+        <label class="form-label small">Buscar</label>
+        <input type="text" class="form-control form-control-sm mb-3" placeholder="Nombre del producto"
+               [(ngModel)]="busqueda">
+
+        <label class="form-label small">Categoría</label>
+        <select class="form-select form-select-sm mb-3" [(ngModel)]="idCategoria">
+          <option [ngValue]="0">Todas</option>
+          @for (categoria of categorias(); track categoria.id) {
+            <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+          }
+        </select>
+
+        <label class="form-label small">Precio máximo (S/)</label>
+        <input type="number" class="form-control form-control-sm mb-3" min="0" placeholder="Sin límite"
+               [(ngModel)]="precioMaximo">
+
+        <div class="form-check mb-3">
+          <input type="checkbox" id="disponibles" class="form-check-input" [(ngModel)]="soloDisponibles">
+          <label for="disponibles" class="form-check-label small">Solo disponibles</label>
+        </div>
+
+        <button class="btn btn-outline-secondary btn-sm" (click)="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+    </aside>
+
+    <!-- Productos -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <small class="text-muted">{{ productosFiltrados.length }} productos encontrados</small>
+        <select class="form-select form-select-sm w-auto" [(ngModel)]="orden">
+          <option value="nombre">Ordenar por nombre</option>
+          <option value="menor">Precio: menor a mayor</option>
+          <option value="mayor">Precio: mayor a menor</option>
+        </select>
+      </div>
+
+      @if (cargando()) {
+        <div class="text-center py-5"><div class="spinner-border text-warning"></div></div>
+      } @else if (productosFiltrados.length === 0) {
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-search fs-1"></i>
+          <p class="mt-2">No encontramos productos con esos filtros.</p>
+        </div>
+      } @else {
+        <div class="row g-4">
+          @for (producto of productosFiltrados; track producto.id) {
+            <div class="col-6 col-md-4">
+              <div class="card card-producto h-100 shadow-sm" [class.agotado]="!producto.disponible">
+                @if (producto.imagenUrl) {
+                <img class="foto" [src]="producto.imagenUrl" [alt]="producto.nombre" loading="lazy">
+              } @else {
+                <div class="foto sin-imagen"><i class="bi {{ iconoCategoria(producto.categoria) }} display-5"></i></div>
+              }
+                <div class="card-body d-flex flex-column">
+                  <small class="text-muted">{{ producto.categoria }}</small>
+                  <h6 class="mt-1">{{ producto.nombre }}</h6>
+                  <p class="fw-semibold text-dorado mb-1">{{ producto.precioVenta | currency: 'PEN' : 'S/' }}</p>
+                  @if (!producto.disponible) {
+                    <span class="badge bg-secondary align-self-start mb-2">Agotado</span>
+                  }
+                  <a [routerLink]="['/producto', producto.id]" class="btn btn-outline-dorado btn-sm mt-auto">Ver detalle</a>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="mb-0">Hola, {{ authService.getNombre() }}</h3>
+    <small class="text-muted">Este es el resumen de la tienda</small>
+  </div>
+  <a routerLink="/admin/ventas/nueva" class="btn btn-dorado"><i class="bi bi-plus-lg"></i> Nueva venta</a>
+</div>
+
+<!-- Tarjetas de resumen -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm tarjeta">
+      <div class="icono bg-success-subtle text-success"><i class="bi bi-cash-coin"></i></div>
+      <div>
+        <small class="text-muted">Ventas de hoy ({{ ventasDeHoy.length }})</small>
+        <h4 class="mb-0">{{ totalHoy | currency: 'PEN' : 'S/' }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm tarjeta">
+      <div class="icono bg-warning-subtle text-warning-emphasis"><i class="bi bi-calendar-check"></i></div>
+      <div>
+        <small class="text-muted">Ventas del mes</small>
+        <h4 class="mb-0">{{ totalMes | currency: 'PEN' : 'S/' }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm tarjeta">
+      <div class="icono bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+      <div>
+        <small class="text-muted">Productos con stock bajo</small>
+        <h4 class="mb-0">{{ stockBajo().length }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm tarjeta">
+      <div class="icono bg-primary-subtle text-primary"><i class="bi bi-truck"></i></div>
+      <div>
+        <small class="text-muted">Pedidos por recibir</small>
+        <h4 class="mb-0">{{ pedidosPendientes() }}</h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Stock bajo -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="bi bi-exclamation-triangle text-danger"></i> Productos por reponer</h6>
+        <a routerLink="/admin/pedidos" class="small text-dorado">Hacer pedido</a>
+      </div>
+      <div class="card-body p-0">
+        @if (stockBajo().length === 0) {
+          <p class="text-muted small text-center py-4 mb-0">Todo el inventario está en orden.</p>
+        } @else {
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th class="ps-3">Producto</th><th class="text-center">Stock</th><th class="text-center">Mínimo</th></tr>
+            </thead>
+            <tbody>
+              @for (producto of stockBajo(); track producto.id) {
+                <tr>
+                  <td class="ps-3">{{ producto.nombre }} <small class="text-muted">({{ producto.codigo }})</small></td>
+                  <td class="text-center">
+                    <span class="badge" [class.bg-danger]="producto.stock === 0" [class.bg-warning]="producto.stock > 0"
+                          [class.text-dark]="producto.stock > 0">{{ producto.stock }}</span>
+                  </td>
+                  <td class="text-center">{{ producto.stockMinimo }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Últimas ventas -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="bi bi-cart-check text-dorado"></i> Últimas ventas</h6>
+        <a routerLink="/admin/ventas" class="small text-dorado">Ver todas</a>
+      </div>
+      <div class="card-body p-0">
+        @if (ultimasVentas.length === 0) {
+          <p class="text-muted small text-center py-4 mb-0">Aún no hay ventas registradas.</p>
+        } @else {
+          <ul class="list-group list-group-flush">
+            @for (venta of ultimasVentas; track venta.id) {
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="fw-medium">Venta N° {{ venta.id }}</span> ·
+                  <span class="small">{{ venta.cliente ?? 'Cliente varios' }}</span><br>
+                  <small class="text-muted">{{ venta.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ venta.usuario }}</small>
+                </div>
+                <span class="fw-semibold">{{ venta.total | currency: 'PEN' : 'S/' }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  </div>
+</div>

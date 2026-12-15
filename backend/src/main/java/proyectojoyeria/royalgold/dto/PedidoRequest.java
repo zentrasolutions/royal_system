@@ -1,0 +1,10 @@
+package proyectojoyeria.royalgold.dto;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+import java.util.List;
+
+public record PedidoRequest(@NotBlank @Size(max = 150) String proveedor, @Valid List<DetalleRequest> detalles) {
+}

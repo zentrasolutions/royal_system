@@ -1,0 +1,104 @@
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a routerLink="/admin/ventas" class="btn btn-light"><i class="bi bi-arrow-left"></i></a>
+  <h3 class="mb-0">Nueva venta</h3>
+</div>
+
+<div class="row g-3">
+  <!-- Buscar productos -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <label class="form-label small">Buscar producto</label>
+        <div class="position-relative">
+          <input type="text" class="form-control" placeholder="Escribe el nombre o código del producto"
+                 [(ngModel)]="busqueda">
+
+          @if (productosEncontrados.length > 0) {
+            <ul class="list-group resultados shadow">
+              @for (producto of productosEncontrados; track producto.id) {
+                <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between"
+                        (click)="agregar(producto)">
+                  <span>{{ producto.codigo }} - {{ producto.nombre }} <small class="text-muted">(stock: {{ producto.stock }})</small></span>
+                  <span class="text-dorado">{{ producto.precioVenta | currency: 'PEN' : 'S/' }}</span>
+                </button>
+              }
+            </ul>
+          }
+        </div>
+
+        <!-- Carrito -->
+        <div class="table-responsive mt-4">
+          <table class="table align-middle">
+            <thead>
+              <tr><th>Producto</th><th class="text-end">Precio</th><th class="text-center">Cantidad</th><th class="text-end">Subtotal</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (item of carrito; track item.producto.id) {
+                <tr>
+                  <td>{{ item.producto.nombre }}<br><small class="text-muted">{{ item.producto.codigo }}</small></td>
+                  <td class="text-end">{{ item.producto.precioVenta | currency: 'PEN' : 'S/' }}</td>
+                  <td class="text-center">
+                    <div class="input-group input-group-sm justify-content-center flex-nowrap">
+                      <button class="btn btn-outline-secondary" (click)="cambiarCantidad(item, -1)">-</button>
+                      <span class="input-group-text bg-white">{{ item.cantidad }}</span>
+                      <button class="btn btn-outline-secondary" (click)="cambiarCantidad(item, 1)">+</button>
+                    </div>
+                  </td>
+                  <td class="text-end">{{ item.producto.precioVenta * item.cantidad | currency: 'PEN' : 'S/' }}</td>
+                  <td><button class="btn btn-sm btn-light text-danger" (click)="quitar(item)"><i class="bi bi-trash"></i></button></td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">
+                    <i class="bi bi-cart fs-3 d-block"></i> Busca y agrega productos a la venta
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h6 class="mb-3">Datos de la venta</h6>
+
+        <label class="form-label small">Cliente</label>
+        <select class="form-select mb-1" [(ngModel)]="clienteId">
+          <option [ngValue]="null">Cliente varios</option>
+          @for (cliente of clientes(); track cliente.id) {
+            <option [ngValue]="cliente.id">{{ cliente.nombre }} {{ cliente.apellido }}</option>
+          }
+        </select>
+        <a routerLink="/admin/clientes" class="small text-dorado">¿Cliente nuevo? Regístralo aquí</a>
+
+        <hr>
+
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Productos</span>
+          <span>{{ carrito.length }}</span>
+        </div>
+        <div class="d-flex justify-content-between fs-4 mb-4">
+          <span>Total</span>
+          <strong class="text-dorado">{{ total | currency: 'PEN' : 'S/' }}</strong>
+        </div>
+
+        @if (mensajeError()) {
+          <div class="alert alert-danger small py-2">{{ mensajeError() }}</div>
+        }
+
+        <button class="btn btn-dorado w-100 py-2" (click)="registrarVenta()" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm"></span> Registrando...
+          } @else {
+            <i class="bi bi-check-lg"></i> Registrar venta
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
